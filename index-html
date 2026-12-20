@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星空许愿墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%,100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        .box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 520px;
+            background: rgba(20,30,60,0.65);
+            padding: 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(8px);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #c7e0ff;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+        }
+        .btn-group {
+            margin: 15px 0;
+            display: flex;
+            gap:10px;
+        }
+        button {
+            flex:1;
+            padding:11px;
+            border:none;
+            border-radius: 10px;
+            font-size:15px;
+            cursor: pointer;
+        }
+        #saveBtn {
+            background: #4088ff;
+            color:white;
+        }
+        #clearBtn {
+            background: #333;
+            color:white;
+        }
+        .wish-list {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .wish-item {
+            display:flex;
+            justify-content: space-between;
+            padding:10px 12px;
+            margin:8px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        .del {
+            color:#ff7777;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="stars"></div>
+    <div class="box">
+        <h2>✨ 星空许愿墙</h2>
+        <textarea id="inputWish" placeholder="在这里写下你的心愿..."></textarea>
+        <div class="btn-group">
+            <button id="saveBtn">保存心愿</button>
+            <button id="clearBtn">清空输入</button>
+        </div>
+        <div class="wish-list" id="list"></div>
+    </div>
+
+    <script>
+        // 生成星星
+        const starWrap = document.getElementById('stars');
+        for(let i=0;i<120;i++){
+            const s = document.createElement('div');
+            s.className = 'star';
+            s.style.left = Math.random()*100 + '%';
+            s.style.top = Math.random()*100 + '%';
+            s.style.width = Math.random()*3 + 1 + 'px';
+            s.style.height = s.style.width;
+            s.style.animationDelay = Math.random()*2 + 's';
+            starWrap.appendChild(s);
+        }
+
+        // 本地存储
+        const input = document.getElementById('inputWish');
+        const saveBtn = document.getElementById('saveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const list = document.getElementById('list');
+
+        function getWishes(){
+            return JSON.parse(localStorage.getItem('wishList') || '[]');
+        }
+        function render(){
+            list.innerHTML = '';
+            getWishes().forEach((item,idx)=>{
+                const div = document.createElement('div');
+                div.className = 'wish-item';
+                div.innerHTML = `<span>${item}</span><span class="del" data-i="${idx}">×</span>`;
+                list.appendChild(div);
+            })
+        }
+        saveBtn.onclick = ()=>{
+            const val = input.value.trim();
+            if(!val) return alert('请写下心愿！');
+            const arr = getWishes();
+            arr.push(val);
+            localStorage.setItem('wishList', JSON.stringify(arr));
+            input.value = '';
+            render();
+        }
+        clearBtn.onclick = ()=> input.value = '';
+        list.onclick = e=>{
+            if(e.target.classList.contains('del')){
+                const i = Number(e.target.da
